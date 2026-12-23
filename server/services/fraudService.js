@@ -8,6 +8,8 @@ const VELOCITY_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const NIGHT_AMOUNT = 10000;
 const NIGHT_START_HOUR = 23; // 11 PM India time
 const NIGHT_END_HOUR = 5; // 5 AM India time
+const NEW_ACCOUNT_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+const NEW_ACCOUNT_MIN_AMOUNT = 10000; // Rs 10,000 or more for new-account rule
 
 // Read the hour in Asia/Kolkata, not the server's own zone, so the overnight
 // window stays correct on a server running in UTC. Hour 24 (midnight) becomes 0.
@@ -36,6 +38,11 @@ const rules = [
     score: 50,
     reason: `Transfer of Rs ${NIGHT_AMOUNT} or more made between 11 PM and 5 AM India time`,
     check: ({ amount, now }) => amount >= NIGHT_AMOUNT && (kolkataHour(now) >= NIGHT_START_HOUR || kolkataHour(now) < NIGHT_END_HOUR),
+  },
+  {
+    score: 50,
+    reason: `New account (less than 24 hours old) transferring Rs ${NEW_ACCOUNT_MIN_AMOUNT} or more`,
+    check: ({ amount, sender, now }) => amount >= NEW_ACCOUNT_MIN_AMOUNT && now - sender.createdAt < NEW_ACCOUNT_AGE_MS,
   },
 ];
 
